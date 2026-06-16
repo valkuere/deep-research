@@ -15,8 +15,8 @@ from utils.history import get_user_prompt_from_chatbot, truncate_past_messages
 from utils.validation import validate_user_input
 
 TOOL_DISPLAY_NAMES: dict[str, str] = {
-    "get_current_time": "Systemzeit",
-    "query_database": "Datenbankabfrage",
+    "get_current_date": "Aktuelles Datum",
+    "duckduckgo_search": "Web-Suche",
 }
 
 
@@ -138,14 +138,14 @@ def select_data(message: gr.SelectData) -> str:
     return message.value["text"]
 
 
-with gr.Blocks(title="Pydantic AI Chatbot") as demo:
+with gr.Blocks(title="Pydantic AI Deep Research Agent") as demo:
     gr.HTML(
         """
 <div style="display: flex; justify-content: center; align-items: center; gap: 2rem; padding: 1rem; width: 100%">
     <div>
-        <h1 style="margin: 0 0 0.5rem 0">Pydantic AI & Gradio Chatbot</h1>
+        <h1 style="margin: 0 0 0.5rem 0">Pydantic AI Deep Research Agent</h1>
         <p style="margin: 0; color: #666;">
-            Textbasierter Assistent mit Tool-Calling (Systemzeit & simulierte Datenbank).
+            Recherchiert komplexe Themen eigenständig mit DuckDuckGo und erstellt strukturierte Markdown-Berichte.
         </p>
     </div>
 </div>
@@ -156,9 +156,9 @@ with gr.Blocks(title="Pydantic AI Chatbot") as demo:
         label="Chat",
         height=500,
         examples=[
-            {"text": "Wie spät ist es gerade?"},
-            {"text": "Was kostet Produkt A?"},
-            {"text": "Wie lange dauert der Versand?"},
+            {"text": "Analysiere die Nvidia-Aktie (NVDA) – Kennzahlen, News und Risiken."},
+            {"text": "Was sind die größten Risiken und Chancen von Bitcoin im Jahr 2026?"},
+            {"text": "Gib mir einen Überblick über die aktuellen KI-Modelle von OpenAI, Google und Anthropic."},
         ],
     )
     with gr.Row():

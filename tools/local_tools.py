@@ -1,50 +1,67 @@
+from __future__ import annotations
+
+import asyncio
 from datetime import datetime
 
+from ddgs import DDGS
 from pydantic_ai import Agent
 
-SIMULATED_DATABASE: dict[str, str] = {
-    "produkt_a": "Produkt A kostet 29,99 €. Ein vielseitiges Einstiegsprodukt.",
-    "produkt_b": "Produkt B kostet 49,99 €. Premium-Variante mit erweiterten Funktionen.",
-    "produkt_c": "Produkt C kostet 99,99 €. Enterprise-Lösung für professionelle Anwender.",
-    "faq_versand": "Der Versand dauert in der Regel 2–5 Werktage innerhalb Deutschlands.",
-    "faq_rueckgabe": "Rückgaben sind innerhalb von 30 Tagen nach Erhalt möglich.",
-}
+MAX_BODY_LENGTH = 500
+MAX_RESULTS = 5
+
+
+def _run_ddg_search(keyword: str) -> list[dict[str, str]]:
+    results = list(DDGS().text(keyword, max_results=MAX_RESULTS))
+    trimmed: list[dict[str, str]] = []
+    for r in results:
+        trimmed.append(
+            {
+                "title": r.get("title", ""),
+                "url": r.get("href", ""),
+                "snippet": (r.get("body") or "")[:MAX_BODY_LENGTH],
+            }
+        )
+    return trimmed
 
 
 def register_tools(agent: Agent) -> None:
     @agent.tool_plain
-    def get_current_time() -> str:
-        """Gibt die aktuelle Systemzeit zurück.
+    def get_current_date() -> str:
+        """Gibt das aktuelle Datum und die Uhrzeit zurück.
 
-        Nutze dieses Werkzeug, wenn der Nutzer nach der aktuellen Uhrzeit oder dem Datum fragt.
+        Rufe dieses Werkzeug als erstes auf, um den zeitlichen Bezugspunkt der Recherche festzulegen.
         """
         try:
             return datetime.now().isoformat(timespec="seconds")
         except Exception as exc:
-            return f"Fehler beim Abrufen der Systemzeit: {exc}"
+            return f"Fehler beim Abrufen des Datums: {exc}"
 
     @agent.tool_plain
-    def query_database(query: str) -> str:
-        """Durchsucht eine simulierte Produktdatenbank nach Informationen.
+    async def duckduckgo_search(keyword: str) -> str:
+        """Führt eine Websuche mit DuckDuckGo durch und gibt die Top-5-Ergebnisse zurück.
 
         Args:
-            query: Suchbegriff oder Produktname (z. B. 'produkt_a', 'versand', 'rückgabe').
+            keyword: Der Suchbegriff oder die Suchphrase (z. B. "Nvidia Q1 2026 Ergebnisse").
 
-        Nutze dieses Werkzeug, wenn der Nutzer nach Produkten, Preisen oder FAQ-Informationen fragt.
+        Gibt eine formatierte Liste mit Titel, URL und Snippet pro Ergebnis zurück.
+        Nutze dieses Werkzeug für jedes geplante Such-Keyword einzeln.
         """
         try:
-            normalized = query.strip().lower().replace(" ", "_")
-            if normalized in SIMULATED_DATABASE:
-                return SIMULATED_DATABASE[normalized]
-
-            for key, value in SIMULATED_DATABASE.items():
-                if normalized in key or key in normalized:
-                    return value
-
-            available = ", ".join(SIMULATED_DATABASE.keys())
-            return (
-                f"Kein Eintrag für '{query}' gefunden. "
-                f"Verfügbare Schlüssel: {available}"
-            )
+            results = await asyncio.to_thread(_run_ddg_search, keyword)
+            if not results:
+                return (
+                    f"Keine Suchergebnisse für '{keyword}' gefunden. "
+                    "Fahre mit den nächsten Keywords fort und nutze dein internes Wissen mit Disclaimer."
+                )
+            lines: list[str] = [f"Suchergebnisse für: {keyword}\n"]
+            for i, r in enumerate(results, start=1):
+                lines.append(f"{i}. **{r['title']}**")
+                lines.append(f"   URL: {r['url']}")
+                lines.append(f"   {r['snippet']}")
+                lines.append("")
+            return "\n".join(lines)
         except Exception as exc:
-            return f"Fehler bei der Datenbankabfrage: {exc}"
+            return (
+                f"Fehler bei der DuckDuckGo-Suche für '{keyword}': {exc}. "
+                "Fahre mit den verbleibenden Keywords fort."
+            )
