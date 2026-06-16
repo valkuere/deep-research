@@ -4,7 +4,7 @@ Ein autonomer **Deep Research Agent** auf Basis von **Pydantic AI** und **Gradio
 
 ## Voraussetzungen
 
-- Python **3.12.10**
+- Python **3.14**
 - OpenAI API-Key
 
 ## Installation

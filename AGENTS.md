@@ -10,10 +10,10 @@ A Deep Research Agent that autonomously researches complex topics using DuckDuck
 
 | Layer        | Technology                              |
 |--------------|-----------------------------------------|
-| Language     | Python 3.12.10 (always, no exceptions)  |
+| Language     | Python 3.14                             |
 | AI Framework | pydantic-ai >= 0.2.0                    |
-| LLM Provider | OpenAI API (`gpt-4o-mini` recommended)  |
-| Web Search   | duckduckgo-search >= 6.0.0              |
+| LLM Provider | OpenAI API (`gpt-4o` default)           |
+| Web Search   | ddgs                                    |
 | Web UI       | Gradio >= 5.0, < 7.0                    |
 | Config       | pydantic-settings + python-dotenv       |
 
@@ -79,7 +79,7 @@ The agent strictly follows this protocol for every user request:
 
 ## Code Conventions
 
-- Use Python 3.12.10. Never use features from Python 3.13+.
+- Use Python 3.14.
 - Use `async`/`await` for all Gradio event handlers and agent calls.
 - Use Pydantic `BaseModel` and `BaseSettings` for all structured data and config.
 - Add new tools as `@agent.tool_plain` functions in `tools/local_tools.py`.
@@ -113,7 +113,7 @@ The agent strictly follows this protocol for every user request:
 | Variable        | Required | Default      | Description                |
 |-----------------|----------|--------------|----------------------------|
 | `OPENAI_API_KEY`| Yes      | —            | OpenAI API key             |
-| `OPENAI_MODEL`  | No       | `gpt-4o-mini`| Model name (OpenAI format) |
+| `OPENAI_MODEL`  | No       | `gpt-4o`     | Model name (OpenAI format) |
 
 Never commit `.env`. The `.gitignore` already excludes it.
 
